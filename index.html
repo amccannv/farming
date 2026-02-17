@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cozy Farm</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<h2>🌿 Cozy Farm</h2>
+
+<div id="farm"></div>
+
+<script type="module">
+import { createNewGame } from "./js/game.js";
+import { loadGame, saveGame } from "./js/db.js";
+import { renderFarm } from "./js/ui.js";
+
+let game = await loadGame();
+
+if (!game) {
+  game = createNewGame();
+  await saveGame(game);
+}
+
+renderFarm(game);
+
+function refresh() {
+  renderFarm(game);
+}
+
+setInterval(refresh, 30000);
+
+window.game = game;
+</script>
+
+</body>
+</html>
