@@ -1,24 +1,367 @@
+:root {
+  --ink: #0b2b2c;
+  --muted: #15665c;
+  --line: rgba(21, 102, 92, 0.3);
+  --panel: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(230, 249, 238, 0.95));
+  --panel-soft: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(217, 247, 234, 0.92));
+  --accent: #32c948;
+  --accent-strong: #068a5e;
+  --accent-soft: rgba(50, 201, 72, 0.22);
+  --bg: #f6fbf9;
+  --bg-overlay: rgba(255, 255, 255, 0.6);
+  --cream: #fffdf8;
+}
+
+* { box-sizing: border-box; }
+
 body {
-  font-family: sans-serif;
-  background: #f4f8f2;
-  padding: 20px;
+  margin: 0;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+#sky {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, #6ed59b 0%, #e1fff0 45%, #f6fbf9 100%);
+  z-index: -2;
+}
+
+#app {
+  width: min(1400px, 100%);
+  margin: 0 auto;
+  min-height: 100vh;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+.panel {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: 0 30px 60px rgba(5, 45, 28, 0.08);
+  padding: 12px 14px;
+}
+
+#topBar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+}
+
+#topBar h1 {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: 0.04em;
+  color: var(--accent-strong);
+}
+
+#topBar p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  max-width: 420px;
+}
+
+#resources {
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--cream);
+}
+
+#hud {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.hud-level {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f4f3e;
+}
+
+.hud-xp-bar {
+  height: 10px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(5, 71, 58, 0.1);
+  border: 1px solid rgba(5, 71, 58, 0.3);
+}
+
+.hud-xp-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #73e47c, #20a55a);
+}
+
+.hud-xp-meta,
+.hud-boosts {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hud-card {
+  background: var(--panel-soft);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 12px;
+  color: var(--accent-strong);
+}
+
+#mainGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+  gap: 14px;
+  min-height: 0;
 }
 
 #farm {
+  min-height: 0;
+}
+
+#rightRail {
   display: flex;
-  gap: 16px;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#services,
+#eventLog {
+  min-height: 220px;
+  overflow-y: auto;
+}
+
+#actionRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#modalControls {
+  display: flex;
+  gap: 8px;
+}
+
+button,
+.patch-select {
+  font-family: inherit;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: var(--cream);
+  color: #0f211d;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button:disabled,
+.patch-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent);
+  color: white;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(11, 43, 39, 0.35);
+  z-index: 12;
+}
+
+.modal.open {
+  display: flex;
+}
+
+.modal-dialog {
+  width: min(560px, 90%);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--accent-strong);
+}
+
+.modal-header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.modal-body {
+  overflow-y: auto;
+  max-height: calc(80vh - 120px);
+  padding-right: 6px;
+}
+
+.modal-close {
+  border: none;
+  background: transparent;
+  font-size: 24px;
+  cursor: pointer;
 }
 
 .patch {
-  background: white;
   border-radius: 12px;
   padding: 12px;
-  width: 140px;
-  text-align: center;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
 }
 
-button {
-  margin-top: 6px;
-  padding: 4px 8px;
+.patch-title {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.patch-state,
+.patch-meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.patch-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.patch-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #73e47c, #2bad56);
+}
+
+.patch-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.quest-list,
+.store-list {
+  display: grid;
+  gap: 8px;
+}
+
+.quest-card,
+.store-card {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 10px;
+  background: var(--cream);
+}
+
+.quest-title,
+.store-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.quest-desc,
+.quest-req,
+.quest-reward,
+.store-desc,
+.store-cost {
+  margin: 2px 0;
+  font-size: 12px;
+}
+
+.inventory-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.inventory-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  gap: 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.inventory-row > p {
+  margin: 0;
+}
+
+.inventory-total {
+  margin: 0;
+  padding-top: 8px;
+  font-weight: 700;
+}
+
+.event-row {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.event-row p {
+  margin: 0;
+  font-size: 12px;
+}
+
+#statusMessage {
+  position: fixed;
+  inset: unset;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  background: #0b513f;
+  color: #f2fff9;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  z-index: 20;
+}
+
+.modal-open {
+  overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  #mainGrid {
+    grid-template-columns: 1fr;
+  }
+
+  #hud {
+    grid-template-columns: 1fr;
+  }
+
+  #actionRow {
+    flex-direction: column;
+    gap: 10px;
+  }
 }

@@ -1,0 +1,23 @@
+{
+  "schema": {
+    "description": "RS-inspired support and economy items for Cozy Farm v2.",
+    "last_updated": "2026-02-17"
+  },
+  "compostTiers": {
+    "none": { "diseaseMultiplier": 1, "yieldBonus": 0 },
+    "compost": { "diseaseMultiplier": 0.8, "yieldBonus": 0 },
+    "super": { "diseaseMultiplier": 0.6, "yieldBonus": 1 },
+    "ultra": { "diseaseMultiplier": 0.45, "yieldBonus": 2 }
+  },
+  "supportItems": [
+    { "id": "compost", "label": "Compost", "storeCost": 18 },
+    { "id": "supercompost", "label": "Supercompost", "storeCost": 48 },
+    { "id": "ultracompost", "label": "Ultracompost", "storeCost": 95 },
+    { "id": "plant_cure", "label": "Plant Cure", "storeCost": 60 },
+    { "id": "watering_can", "label": "Watering Can", "storeCost": 40 }
+  ],
+  "noteHarvest": {
+    "enabledByDefault": false,
+    "notedSuffix": "_noted"
+  }
+}

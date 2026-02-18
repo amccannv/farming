@@ -1,0 +1,24 @@
+{
+  "schema": {
+    "description": "RS-inspired protection mappings for Cozy Farm v2.",
+    "last_updated": "2026-02-17"
+  },
+  "flowerToAllotment": {
+    "marigold": ["potato", "onion"],
+    "rosemary": ["cabbage"],
+    "nasturtium": ["onion", "cabbage"]
+  },
+  "gardenerPayments": {
+    "cabbage": [{ "itemKey": "flower_marigold", "quantity": 2 }],
+    "ranarr": [
+      { "itemKey": "plant_cure", "quantity": 1 },
+      { "itemKey": "compost", "quantity": 2 }
+    ],
+    "oak": [{ "itemKey": "allotment_cabbage", "quantity": 5 }],
+    "willow": [{ "itemKey": "allotment_cabbage", "quantity": 6 }],
+    "maple": [{ "itemKey": "allotment_cabbage", "quantity": 8 }],
+    "plum": [{ "itemKey": "flower_marigold", "quantity": 4 }],
+    "apple": [{ "itemKey": "flower_marigold", "quantity": 6 }],
+    "banana": [{ "itemKey": "flower_nasturtium", "quantity": 2 }]
+  }
+}

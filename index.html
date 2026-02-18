@@ -1,37 +1,185 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Cozy Farm</title>
+  <title>Gielinor Farm Ledger</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
+  <div id="sky"></div>
+  <main id="app">
+    <header id="topBar" class="panel">
+      <div>
+        <h1>Gielinor Farm Ledger</h1>
+        <p>RuneScape-inspired farming loop: growth stages, disease checks, contracts, and upgrades.</p>
+      </div>
+      <div id="resources"></div>
+    </header>
 
-<h2>🌿 Cozy Farm</h2>
+    <section id="hud" class="panel"></section>
 
-<div id="farm"></div>
+    <section id="mainGrid">
+      <section id="farm" class="panel"></section>
+      <aside id="rightRail">
+        <section id="services" class="panel"></section>
+        <section id="eventLog" class="panel"></section>
+      </aside>
+    </section>
 
-<script type="module">
-import { createNewGame } from "./js/game.js";
-import { loadGame, saveGame } from "./js/db.js";
-import { renderFarm } from "./js/ui.js";
+    <div id="actionRow">
+      <div id="modalControls">
+        <button class="modal-trigger" type="button" data-modal-target="questsModal">Contracts</button>
+        <button class="modal-trigger" type="button" data-modal-target="storeModal">Store</button>
+        <button class="modal-trigger" type="button" data-modal-target="inventoryModal">Inventory</button>
+      </div>
+      <button id="resetBtn" type="button">Reset Farm</button>
+    </div>
+  </main>
 
-let game = await loadGame();
+  <div class="modal" id="questsModal" aria-hidden="true">
+    <div class="modal-dialog panel">
+      <div class="modal-header">
+        <div>
+          <h3>Contracts</h3>
+          <p>Fulfill requests to earn coins and reputation.</p>
+        </div>
+        <button class="modal-close" data-modal-close type="button" aria-label="Close contracts">×</button>
+      </div>
+      <section id="quests" class="modal-body"></section>
+    </div>
+  </div>
 
-if (!game) {
-  game = createNewGame();
-  await saveGame(game);
-}
+  <div class="modal" id="storeModal" aria-hidden="true">
+    <div class="modal-dialog panel">
+      <div class="modal-header">
+        <div>
+          <h3>Store</h3>
+          <p>Upgrade tools and consumables for your farm.</p>
+        </div>
+        <button class="modal-close" data-modal-close type="button" aria-label="Close store">×</button>
+      </div>
+      <section id="store" class="modal-body"></section>
+    </div>
+  </div>
 
-renderFarm(game);
+  <div class="modal" id="inventoryModal" aria-hidden="true">
+    <div class="modal-dialog panel">
+      <div class="modal-header">
+        <div>
+          <h3>Inventory</h3>
+          <p>Sell off harvest spoils or view consumables.</p>
+        </div>
+        <button class="modal-close" data-modal-close type="button" aria-label="Close inventory">×</button>
+      </div>
+      <section id="inventory" class="modal-body"></section>
+    </div>
+  </div>
 
-function refresh() {
-  renderFarm(game);
-}
+  <script type="module">
+    import { createNewGame, migrateGameState } from "./js/game.js";
+    import { loadGame, saveGame } from "./js/db.js";
+    import {
+      renderFarm,
+      renderServices,
+      renderInventory,
+      renderEventLog,
+      renderHud,
+      renderResources,
+      renderQuests,
+      renderStore,
+      spawnParticles,
+      initSprites,
+      showNotice
+    } from "./js/ui.js";
 
-setInterval(refresh, 30000);
+    spawnParticles();
 
-window.game = game;
-</script>
+    let game;
+    try {
+      const loadedGame = await loadGame();
+      if (!loadedGame) {
+        game = createNewGame();
+        await saveGame(game);
+      } else {
+        game = migrateGameState(loadedGame);
+        await saveGame(game);
+      }
+    } catch (error) {
+      console.error("Failed to load game state:", error);
+      showNotice("Could not load saved progress. Starting a new farm.");
+      game = createNewGame();
+      try {
+        await saveGame(game);
+      } catch (saveError) {
+        console.error("Failed to persist fallback game state:", saveError);
+        showNotice("Could not save progress in this browser.");
+      }
+    }
 
+    function refresh() {
+      renderResources(game);
+      renderHud(game);
+      renderFarm(game, refresh);
+      renderServices(game, refresh);
+      renderQuests(game, refresh);
+      renderStore(game, refresh);
+      renderInventory(game, refresh);
+      renderEventLog(game);
+    }
+
+    refresh();
+    initSprites(() => game);
+    window.addEventListener("resize", refresh);
+    setInterval(refresh, 30000);
+
+    const modalTargets = Array.from(document.querySelectorAll(".modal-trigger"));
+    const modalEls = Array.from(document.querySelectorAll(".modal"));
+    const bodyEl = document.body;
+
+    function closeModal(modal) {
+      if (!modal?.classList.contains("open")) return;
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      if (!modalEls.some(el => el.classList.contains("open"))) {
+        bodyEl.classList.remove("modal-open");
+      }
+    }
+
+    function openModal(targetId) {
+      const modal = document.getElementById(targetId);
+      if (!modal) return;
+      refresh();
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      bodyEl.classList.add("modal-open");
+      const bodyArea = modal.querySelector(".modal-body");
+      if (bodyArea) bodyArea.scrollTop = 0;
+    }
+
+    modalTargets.forEach(trigger => {
+      trigger.addEventListener("click", () => openModal(trigger.dataset.modalTarget));
+    });
+
+    modalEls.forEach(modal => {
+      modal.querySelectorAll("[data-modal-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(modal));
+      });
+      modal.addEventListener("click", event => {
+        if (event.target === modal) closeModal(modal);
+      });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") modalEls.forEach(closeModal);
+    });
+
+    document.getElementById("resetBtn").onclick = async () => {
+      if (confirm("Reset all progress?")) {
+        const req = indexedDB.deleteDatabase("cozy_farm");
+        req.onsuccess = () => location.reload();
+        req.onerror = () => location.reload();
+      }
+    };
+  </script>
 </body>
 </html>
